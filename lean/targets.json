@@ -24,6 +24,30 @@
           "value": "这个恒等式枚举每个正长度下最小名次具有指定重数的排名。四种情形分别量化游程内部及游程首项之间允许并列时对计数的影响。"
         }
       },
+      "review": {
+        "boundary_cases": "Positive length requires rank one to occur. Counts vanish at zero multiplicity and above the length. Degree zero uses only the zero support indices and empty products.",
+        "correspondence": {
+          "conclusion": "The integer cast of the count equals the stated coefficient formula in each of the four comparison choices. The count is zero outside the feasible multiplicity range.",
+          "correspondence": "Shifting ranks down by one converts rank one to zero and preserves comparisons. Shifting both support indices down by one gives the displayed bounds and binomial. Coefficient linearity and geometric truncation give the frozen integer polynomial formulation.",
+          "definitions": "Page two gives the competition-ranking rule. Pages five to seven define maximal runs by strict or weak ascent and order their first entries by the separately chosen comparison.",
+          "hypotheses": "The length is positive and the multiplicity is a natural number. Further rank multiplicities and the number of runs are unrestricted.",
+          "reviewer": "site-review-JrD7ND2zWiKywDvEh6eOGEckfg9PgAuIqa2qoDK1Soo",
+          "scope": "The target covers the whole original item eight. Fixed-content rearrangements, prescribed run counts and the maximal-run conjecture have separate original coordinates.",
+          "source_statement": "Item eight of Section six on page twenty-three asks for the number of Fubini rankings with exactly a prescribed number of ones under the four flattening definitions."
+        },
+        "dependencies": "The target imports Mathlib and defines its count and kernels locally. The accepted manuscript supplies the original question. The frozen dossier supplies equation one and the run-leader and support arguments.",
+        "domains": "Positions and ranks range over finite sets of size n. Length and multiplicity use natural numbers, the comparison choices use Booleans, and the polynomial coefficients are integers.",
+        "evidence": {
+          "audit_sha256": "d14195a3791e41a7a9e0447096d43db0b3841948c7991c7be8a84d020ce6dd1f",
+          "owner_pull_request": 1,
+          "proposal_sha256": "38223a66b2d838c546cfa04a01fe0cdbc64f171828cddbcd9b230bb935fb7849"
+        },
+        "nonvacuity": "The singleton ranking gives one object in all four cases. At length two the all-ones ranking is admitted in three cases and is excluded by the joint strict condition.",
+        "preparer": "site-publication-19f6f8c1f000261e699ea157aac2a92641a9c233",
+        "reviewer": "site-review-JrD7ND2zWiKywDvEh6eOGEckfg9PgAuIqa2qoDK1Soo",
+        "source_sha256": "9b01f3499ca539e6f1973f2249ad97eb579c057368e6715c7151d245ffecf6f5",
+        "target_digest": "d2d657018aab09fd06af3f7b846ba4e39cca23ebac476ce06c4b277f7f751e09"
+      },
       "source": {
         "authors": [
           "Kenny Barrese",
@@ -37,7 +61,7 @@
         "revision": "19f6f8c1f000261e699ea157aac2a92641a9c233",
         "sha256": "9b01f3499ca539e6f1973f2249ad97eb579c057368e6715c7151d245ffecf6f5"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "d2d657018aab09fd06af3f7b846ba4e39cca23ebac476ce06c4b277f7f751e09"
     }
   }
