@@ -1,0 +1,138 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Barrese, Elder, Harris, and Simpson ask in Section 6, item (8), “How many Fubini rankings with exactly j ones exist under the various flattened definitions?”",
+      "id": "original-question-and-universal-equality",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ n j : ℕ, 1 ≤ n → ∀ weakRuns weakLeaders : Bool,\n    (fubiniCountWithOnes n j weakRuns weakLeaders : ℤ) =\n      fubiniCountFormula n j weakRuns weakLeaders",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a positive integer $n$, a Fubini ranking is a tuple $r=(r_1,\\ldots,r_n)\\in\\{1,\\ldots,n\\}^n$ satisfying\n$$\nr_i=1+\\#\\{k\\in\\{1,\\ldots,n\\}:r_k<r_i\\}\n$$\nat every position. Thus tied competitors occupy the rank of the first position in their tied group after sorting.",
+      "id": "competition-ranking",
+      "lean_fragment": "def fubiniRankIsValid {n : ℕ} (ranking : Fin n → Fin n) : Prop :=\n  ∀ i : Fin n,\n    (ranking i).val = (Finset.univ.filter fun k : Fin n => ranking k < ranking i).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $S$ for the strict comparison $<$ and $W$ for the weak comparison $\\le$. For $R\\in\\{S,W\\}$, split the tuple into maximal contiguous runs using comparison $R$ between adjacent entries. For $L\\in\\{S,W\\}$, require the first entries of successive runs to satisfy comparison $L$.",
+      "id": "maximal-runs-and-ordered-leaders",
+      "lean_fragment": "def fubiniIncreases {n : ℕ} (weak : Bool) (a b : Fin n) : Prop :=\n  if weak then a ≤ b else a < b\n\ndef fubiniIsRunLeader {n : ℕ} (weakRuns : Bool) (ranking : Fin n → Fin n)\n    (i : Fin n) : Prop :=\n  ∀ k : Fin n, k.val + 1 = i.val → ¬ fubiniIncreases weakRuns (ranking k) (ranking i)\n\ndef fubiniIsFlattened {n : ℕ} (weakRuns weakLeaders : Bool)\n    (ranking : Fin n → Fin n) : Prop :=\n  ∀ i k : Fin n, i < k →\n    fubiniIsRunLeader weakRuns ranking i →\n    fubiniIsRunLeader weakRuns ranking k →\n    fubiniIncreases weakLeaders (ranking i) (ranking k)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $C_{R,L}(n,j)$ count the rankings with these properties and exactly $j$ entries equal to $1$.",
+      "id": "count-exactly-j-ones",
+      "lean_fragment": "noncomputable def fubiniCountWithOnes (n j : ℕ) (weakRuns weakLeaders : Bool) : ℕ := by\n  classical\n  exact (Finset.univ.filter fun ranking : Fin n → Fin n =>\n    fubiniRankIsValid ranking ∧ fubiniIsFlattened weakRuns weakLeaders ranking ∧\n      (Finset.univ.filter fun i : Fin n => (ranking i).val = 0).card = j).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The target asserts $C_{R,L}(n,0)=0$ and $C_{R,L}(n,j)=0$ when $j>n$.",
+      "id": "out-of-range-multiplicities",
+      "lean_fragment": "noncomputable def fubiniCountFormula (n j : ℕ) (weakRuns weakLeaders : Bool) : ℤ :=\n  if 1 ≤ j ∧ j ≤ n then\n    let d := n - j\n    Finset.sum (Finset.range (d + 1)) (fun m =>\n      Finset.sum (Finset.range (m + 1)) (fun t =>\n        (-1 : ℤ) ^ (m - t) * (Nat.choose m t : ℤ) *\n          (fubiniKernel d t j weakRuns weakLeaders).coeff d))\n  else\n    0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $1\\le j\\le n$, set $d=n-j$. The coefficient formula to establish is\n\n$$\nC_{R,L}(n,j)=[x^d]\\sum_{m=0}^{d}\\sum_{t=0}^{m}\n(-1)^{m-t}\\binom{m}{t}K_{R,L}(t,j;x).\n$$",
+      "id": "coefficient-and-support-inclusion-exclusion",
+      "lean_fragment": "noncomputable def fubiniCountFormula (n j : ℕ) (weakRuns weakLeaders : Bool) : ℤ :=\n  if 1 ≤ j ∧ j ≤ n then\n    let d := n - j\n    Finset.sum (Finset.range (d + 1)) (fun m =>\n      Finset.sum (Finset.range (m + 1)) (fun t =>\n        (-1 : ℤ) ^ (m - t) * (Nat.choose m t : ℤ) *\n          (fubiniKernel d t j weakRuns weakLeaders).coeff d))\n  else\n    0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "(S,S) & \\mathbf{1}_{j=1}\\displaystyle\\prod_{i=0}^{t-1}(1+xq^{i+1})\\\\[4pt]",
+      "id": "strict-runs-strict-leaders",
+      "lean_fragment": "  else if j = 1 then\n    Finset.prod (Finset.range t) (fun i => 1 + x * q ^ (i + 1))\n  else\n    0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "(S,W) & q^{(j-1)t}\\displaystyle\\prod_{i=0}^{t-1}(1-xq^i)^{-1}\\\\[4pt]",
+      "id": "strict-runs-weak-leaders",
+      "lean_fragment": "  else if weakLeaders then\n    q ^ ((j - 1) * t) * Finset.prod (Finset.range t)\n      (fun i => fubiniGeometric d (x * q ^ i))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "(W,S) & p^t\\displaystyle\\prod_{i=0}^{t-1}\\bigl(1+xp(p^i-1)\\bigr)\\\\[4pt]",
+      "id": "weak-runs-strict-leaders",
+      "lean_fragment": "    else\n      p ^ t * Finset.prod (Finset.range t)\n        (fun i => 1 + x * p * (p ^ i - 1))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "(W,W) & p^{jt}\\displaystyle\\prod_{i=0}^{t-1}\\bigl(1-xp(p^i-1)\\bigr)^{-1}",
+      "id": "weak-runs-weak-leaders",
+      "lean_fragment": "    if weakLeaders then\n      p ^ (j * t) * Finset.prod (Finset.range t)\n        (fun i => fubiniGeometric d (x * p * (p ^ i - 1)))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The length satisfies $n\\ge 1$, and the multiplicity $j$ is a nonnegative integer. In the coefficient formula $m$ and $t$ count nonminimum labels, so the available alphabet has size $t+1$. The product for $t=0$ is $1$. The bracket $[x^d]$ extracts a coefficient at $x=0$. Lean uses zero-based positions and ranks, with value $0$ representing rank $1$. For each inverse $(1-u)^{-1}$ in the formula, its argument $u$ has constant term zero. Lean uses $\\sum_{k=0}^d u^k$ to compute the same coefficient through degree $d$.",
+      "id": "formal-series-and-finite-geometric-sums",
+      "lean_fragment": "noncomputable def fubiniGeometric (d : ℕ) (u : Polynomial ℤ) : Polynomial ℤ :=\n  Finset.sum (Finset.range (d + 1)) (fun k => u ^ k)\n\nnoncomputable def fubiniKernel (d t j : ℕ) (weakRuns weakLeaders : Bool) : Polynomial ℤ :=\n  let x : Polynomial ℤ := Polynomial.X\n  let q := 1 + x\n  let p := fubiniGeometric d x",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-19f6f8c1f000261e699ea157aac2a92641a9c233",
+  "reading": {
+    "en": {
+      "contribution": "The target counts every positive length and prescribed multiplicity for four comparison choices. A finite coefficient formula imposes full use of higher labels by inclusion and exclusion and gives zero for impossible multiplicities.",
+      "credit": "Kenny Barrese, Jennifer Elder, Pamela E. Harris, and Anthony Simpson posed this question in item eight of the future-work section. Their two fixed-content theorems give the weak-leader cases after summation. The fixed Trureturing dossier gives the four-case written solution and credits the earlier strict-run, strict-leader result to the manuscript preserved by xieboyan1.",
+      "motivation": "Prescribing the number of first-place ranks isolates one multiplicity of a tied ranking and shows how ties affect maximal runs and their leading entries.",
+      "statement": "Barrese, Elder, Harris, and Simpson ask in Section 6, item (8), “How many Fubini rankings with exactly j ones exist under the various flattened definitions?”\n\nFor a positive integer $n$, a Fubini ranking is a tuple $r=(r_1,\\ldots,r_n)\\in\\{1,\\ldots,n\\}^n$ satisfying\n$$\nr_i=1+\\#\\{k\\in\\{1,\\ldots,n\\}:r_k<r_i\\}\n$$\nat every position. Thus tied competitors occupy the rank of the first position in their tied group after sorting. Write $S$ for the strict comparison $<$ and $W$ for the weak comparison $\\le$. For $R\\in\\{S,W\\}$, split the tuple into maximal contiguous runs using comparison $R$ between adjacent entries. For $L\\in\\{S,W\\}$, require the first entries of successive runs to satisfy comparison $L$. Let $C_{R,L}(n,j)$ count the rankings with these properties and exactly $j$ entries equal to $1$.\n\nDetermine $C_{R,L}(n,j)$ for all four pairs $(R,L)$. The target asserts $C_{R,L}(n,0)=0$ and $C_{R,L}(n,j)=0$ when $j>n$. For $1\\le j\\le n$, set $d=n-j$. The coefficient formula to establish is\n\n$$\nC_{R,L}(n,j)=[x^d]\\sum_{m=0}^{d}\\sum_{t=0}^{m}\n(-1)^{m-t}\\binom{m}{t}K_{R,L}(t,j;x).\n$$\n\nWrite $q=1+x$ and $p=(1-x)^{-1}$. The four products are\n\n$$\n\\begin{array}{c|l}\n(R,L) & K_{R,L}(t,j;x)\\\\ \\hline\n(S,S) & \\mathbf{1}_{j=1}\\displaystyle\\prod_{i=0}^{t-1}(1+xq^{i+1})\\\\[4pt]\n(S,W) & q^{(j-1)t}\\displaystyle\\prod_{i=0}^{t-1}(1-xq^i)^{-1}\\\\[4pt]\n(W,S) & p^t\\displaystyle\\prod_{i=0}^{t-1}\\bigl(1+xp(p^i-1)\\bigr)\\\\[4pt]\n(W,W) & p^{jt}\\displaystyle\\prod_{i=0}^{t-1}\\bigl(1-xp(p^i-1)\\bigr)^{-1}\n\\end{array}\n$$",
+      "title": "Counting flattened Fubini rankings with exactly a given number of ones"
+    },
+    "zh": {
+      "contribution": "该目标覆盖每个正长度、每个指定重数和四种比较规则。它通过有限系数公式和容斥统计用尽较高标签的排名，并给出不可能重数对应的零计数。",
+      "credit": "肯尼·巴雷斯、珍妮弗·埃尔德、帕梅拉·哈里斯与安东尼·辛普森在论文展望第八问提出此题。原论文的两条固定内容定理经求和给出首项弱递增的两种情形。固定的 Trureturing 档案给出四种情形的书面解答，并将严格游程且首项严格递增的早期结果归于 xieboyan1 保存的手稿。",
+      "motivation": "固定并列第一名的重数，可以考察并列对极大游程及游程首项次序的影响，同时保留其余名次重数的所有可能性。",
+      "statement": "Barrese、Elder、Harris 和 Simpson 在论文第 6 节第（8）问中提出，各种平坦化定义下，恰有 $j$ 个 1 的 Fubini 排名各有多少个？\n\n对正整数 $n$，Fubini 排名是元组 $r=(r_1,\\ldots,r_n)\\in\\{1,\\ldots,n\\}^n$，其每个位置都满足\n$$\nr_i=1+\\#\\{k\\in\\{1,\\ldots,n\\}:r_k<r_i\\}.\n$$\n因此，并列选手的名次等于排序后该并列组首次出现的位置。用 $S$ 表示严格比较 $<$，用 $W$ 表示弱比较 $\\le$。取 $R\\in\\{S,W\\}$，按相邻条目之间的比较 $R$ 将元组划分为极大的连续游程。再取 $L\\in\\{S,W\\}$，要求相邻游程的首项满足比较 $L$。令 $C_{R,L}(n,j)$ 为满足这些条件且恰有 $j$ 个条目等于 $1$ 的排名数。\n\n求四种 $(R,L)$ 下的 $C_{R,L}(n,j)$。目标断言 $C_{R,L}(n,0)=0$，且在 $j>n$ 时 $C_{R,L}(n,j)=0$。当 $1\\le j\\le n$ 时，置 $d=n-j$。待证的系数公式为\n\n$$\nC_{R,L}(n,j)=[x^d]\\sum_{m=0}^{d}\\sum_{t=0}^{m}\n(-1)^{m-t}\\binom{m}{t}K_{R,L}(t,j;x).\n$$\n\n记 $q=1+x$、$p=(1-x)^{-1}$。四种乘积分别为\n\n$$\n\\begin{array}{c|l}\n(R,L) & K_{R,L}(t,j;x)\\\\ \\hline\n(S,S) & \\mathbf{1}_{j=1}\\displaystyle\\prod_{i=0}^{t-1}(1+xq^{i+1})\\\\[4pt]\n(S,W) & q^{(j-1)t}\\displaystyle\\prod_{i=0}^{t-1}(1-xq^i)^{-1}\\\\[4pt]\n(W,S) & p^t\\displaystyle\\prod_{i=0}^{t-1}\\bigl(1+xp(p^i-1)\\bigr)\\\\[4pt]\n(W,W) & p^{jt}\\displaystyle\\prod_{i=0}^{t-1}\\bigl(1-xp(p^i-1)\\bigr)^{-1}\n\\end{array}\n$$",
+      "title": "恰有给定个数的 1 的平坦 Fubini 排名计数"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-024954-DDFB-FlattenedFubiniRankingsWithPrescribedOnes",
+  "review_scope": {
+    "boundary_cases": "Positive length requires rank one to occur. Counts vanish at zero multiplicity and above the length. Degree zero uses only the zero support indices and empty products.",
+    "correspondence": {
+      "conclusion": "The integer cast of the count equals the stated coefficient formula in each of the four comparison choices. The count is zero outside the feasible multiplicity range.",
+      "correspondence": "Shifting ranks down by one converts rank one to zero and preserves comparisons. Shifting both support indices down by one gives the displayed bounds and binomial. Coefficient linearity and geometric truncation give the frozen integer polynomial formulation.",
+      "definitions": "Page two gives the competition-ranking rule. Pages five to seven define maximal runs by strict or weak ascent and order their first entries by the separately chosen comparison.",
+      "hypotheses": "The length is positive and the multiplicity is a natural number. Further rank multiplicities and the number of runs are unrestricted.",
+      "reviewer": "site-review-JrD7ND2zWiKywDvEh6eOGEckfg9PgAuIqa2qoDK1Soo",
+      "scope": "The target covers the whole original item eight. Fixed-content rearrangements, prescribed run counts and the maximal-run conjecture have separate original coordinates.",
+      "source_statement": "Item eight of Section six on page twenty-three asks for the number of Fubini rankings with exactly a prescribed number of ones under the four flattening definitions."
+    },
+    "dependencies": "The target imports Mathlib and defines its count and kernels locally. The accepted manuscript supplies the original question. The frozen dossier supplies equation one and the run-leader and support arguments.",
+    "domains": "Positions and ranks range over finite sets of size n. Length and multiplicity use natural numbers, the comparison choices use Booleans, and the polynomial coefficients are integers.",
+    "nonvacuity": "The singleton ranking gives one object in all four cases. At length two the all-ones ranking is admitted in three cases and is excluded by the joint strict condition.",
+    "preparer": "site-publication-19f6f8c1f000261e699ea157aac2a92641a9c233",
+    "reviewer": "site-review-JrD7ND2zWiKywDvEh6eOGEckfg9PgAuIqa2qoDK1Soo",
+    "source_sha256": "9b01f3499ca539e6f1973f2249ad97eb579c057368e6715c7151d245ffecf6f5",
+    "target_digest": "d2d657018aab09fd06af3f7b846ba4e39cca23ebac476ce06c4b277f7f751e09"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Kenny Barrese",
+      "Jennifer Elder",
+      "Pamela E. Harris",
+      "Anthony Simpson"
+    ],
+    "locator": "Accepted manuscript, page 23, Section 6, item (8), with the definitions on pages 2 and 5–7.",
+    "path": "README.md",
+    "prior_credit": "Barrese, Elder, Harris and Simpson proposed the four-way question. Their Theorems 3.6 and 5.1 give the two weak-leader counts after summing over the other multiplicities. The manuscript Run polynomials of strictly flattened Fubini rankings supplies the strict-run, strict-leader case. The pinned Trureturing dossier proves the displayed four-case formula using a decomposition by run leaders and inclusion–exclusion.",
+    "revision": "19f6f8c1f000261e699ea157aac2a92641a9c233",
+    "sha256": "9b01f3499ca539e6f1973f2249ad97eb579c057368e6715c7151d245ffecf6f5"
+  },
+  "source_digest": "9b01f3499ca539e6f1973f2249ad97eb579c057368e6715c7151d245ffecf6f5",
+  "sources": {
+    "README.md": {
+      "sha256": "9b01f3499ca539e6f1973f2249ad97eb579c057368e6715c7151d245ffecf6f5"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef fubiniRankIsValid {n : ℕ} (ranking : Fin n → Fin n) : Prop :=\n  ∀ i : Fin n,\n    (ranking i).val = (Finset.univ.filter fun k : Fin n => ranking k < ranking i).card\n\ndef fubiniIncreases {n : ℕ} (weak : Bool) (a b : Fin n) : Prop :=\n  if weak then a ≤ b else a < b\n\ndef fubiniIsRunLeader {n : ℕ} (weakRuns : Bool) (ranking : Fin n → Fin n)\n    (i : Fin n) : Prop :=\n  ∀ k : Fin n, k.val + 1 = i.val → ¬ fubiniIncreases weakRuns (ranking k) (ranking i)\n\ndef fubiniIsFlattened {n : ℕ} (weakRuns weakLeaders : Bool)\n    (ranking : Fin n → Fin n) : Prop :=\n  ∀ i k : Fin n, i < k →\n    fubiniIsRunLeader weakRuns ranking i →\n    fubiniIsRunLeader weakRuns ranking k →\n    fubiniIncreases weakLeaders (ranking i) (ranking k)\n\nnoncomputable def fubiniCountWithOnes (n j : ℕ) (weakRuns weakLeaders : Bool) : ℕ := by\n  classical\n  exact (Finset.univ.filter fun ranking : Fin n → Fin n =>\n    fubiniRankIsValid ranking ∧ fubiniIsFlattened weakRuns weakLeaders ranking ∧\n      (Finset.univ.filter fun i : Fin n => (ranking i).val = 0).card = j).card\n\nnoncomputable def fubiniGeometric (d : ℕ) (u : Polynomial ℤ) : Polynomial ℤ :=\n  Finset.sum (Finset.range (d + 1)) (fun k => u ^ k)\n\nnoncomputable def fubiniKernel (d t j : ℕ) (weakRuns weakLeaders : Bool) : Polynomial ℤ :=\n  let x : Polynomial ℤ := Polynomial.X\n  let q := 1 + x\n  let p := fubiniGeometric d x\n  if weakRuns then\n    if weakLeaders then\n      p ^ (j * t) * Finset.prod (Finset.range t)\n        (fun i => fubiniGeometric d (x * p * (p ^ i - 1)))\n    else\n      p ^ t * Finset.prod (Finset.range t)\n        (fun i => 1 + x * p * (p ^ i - 1))\n  else if weakLeaders then\n    q ^ ((j - 1) * t) * Finset.prod (Finset.range t)\n      (fun i => fubiniGeometric d (x * q ^ i))\n  else if j = 1 then\n    Finset.prod (Finset.range t) (fun i => 1 + x * q ^ (i + 1))\n  else\n    0\n\nnoncomputable def fubiniCountFormula (n j : ℕ) (weakRuns weakLeaders : Bool) : ℤ :=\n  if 1 ≤ j ∧ j ≤ n then\n    let d := n - j\n    Finset.sum (Finset.range (d + 1)) (fun m =>\n      Finset.sum (Finset.range (m + 1)) (fun t =>\n        (-1 : ℤ) ^ (m - t) * (Nat.choose m t : ℤ) *\n          (fubiniKernel d t j weakRuns weakLeaders).coeff d))\n  else\n    0\n\ndef wishpool_target_prop : Prop :=\n  ∀ n j : ℕ, 1 ≤ n → ∀ weakRuns weakLeaders : Bool,\n    (fubiniCountWithOnes n j weakRuns weakLeaders : ℤ) =\n      fubiniCountFormula n j weakRuns weakLeaders\n",
+    "state": "preparing",
+    "target_digest": "d2d657018aab09fd06af3f7b846ba4e39cca23ebac476ce06c4b277f7f751e09"
+  },
+  "target_id": "proposition"
+}
