@@ -9,5 +9,36 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261211-024954-DDFB-FlattenedFubiniRankingsWithPrescribedOnes",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Barrese, Elder, Harris, and Simpson ask in Section 6, item (8), “How many Fubini rankings with exactly j ones exist under the various flattened definitions?”\n\nFor a positive integer $n$, a Fubini ranking is a tuple $r=(r_1,\\ldots,r_n)\\in\\{1,\\ldots,n\\}^n$ satisfying\n$$\nr_i=1+\\#\\{k\\in\\{1,\\ldots,n\\}:r_k<r_i\\}\n$$\nat every position. Thus tied competitors occupy the rank of the first position in their tied group after sorting. Write $S$ for the strict comparison $<$ and $W$ for the weak comparison $\\le$. For $R\\in\\{S,W\\}$, split the tuple into maximal contiguous runs using comparison $R$ between adjacent entries. For $L\\in\\{S,W\\}$, require the first entries of successive runs to satisfy comparison $L$. Let $C_{R,L}(n,j)$ count the rankings with these properties and exactly $j$ entries equal to $1$.\n\nDetermine $C_{R,L}(n,j)$ for all four pairs $(R,L)$. The target asserts $C_{R,L}(n,0)=0$ and $C_{R,L}(n,j)=0$ when $j>n$. For $1\\le j\\le n$, set $d=n-j$. The coefficient formula to establish is\n\n$$\nC_{R,L}(n,j)=[x^d]\\sum_{m=0}^{d}\\sum_{t=0}^{m}\n(-1)^{m-t}\\binom{m}{t}K_{R,L}(t,j;x).\n$$\n\nWrite $q=1+x$ and $p=(1-x)^{-1}$. The four products are\n\n$$\n\\begin{array}{c|l}\n(R,L) & K_{R,L}(t,j;x)\\\\ \\hline\n(S,S) & \\mathbf{1}_{j=1}\\displaystyle\\prod_{i=0}^{t-1}(1+xq^{i+1})\\\\[4pt]\n(S,W) & q^{(j-1)t}\\displaystyle\\prod_{i=0}^{t-1}(1-xq^i)^{-1}\\\\[4pt]\n(W,S) & p^t\\displaystyle\\prod_{i=0}^{t-1}\\bigl(1+xp(p^i-1)\\bigr)\\\\[4pt]\n(W,W) & p^{jt}\\displaystyle\\prod_{i=0}^{t-1}\\bigl(1-xp(p^i-1)\\bigr)^{-1}\n\\end{array}\n$$",
+          "title": "Counting flattened Fubini rankings with exactly a given number of ones",
+          "value": "The identity enumerates rankings of each positive length with prescribed multiplicity of the minimum. Its four cases quantify the effects of ties within runs and between run leaders."
+        },
+        "zh": {
+          "statement": "Barrese、Elder、Harris 和 Simpson 在论文第 6 节第（8）问中提出，各种平坦化定义下，恰有 $j$ 个 1 的 Fubini 排名各有多少个？\n\n对正整数 $n$，Fubini 排名是元组 $r=(r_1,\\ldots,r_n)\\in\\{1,\\ldots,n\\}^n$，其每个位置都满足\n$$\nr_i=1+\\#\\{k\\in\\{1,\\ldots,n\\}:r_k<r_i\\}.\n$$\n因此，并列选手的名次等于排序后该并列组首次出现的位置。用 $S$ 表示严格比较 $<$，用 $W$ 表示弱比较 $\\le$。取 $R\\in\\{S,W\\}$，按相邻条目之间的比较 $R$ 将元组划分为极大的连续游程。再取 $L\\in\\{S,W\\}$，要求相邻游程的首项满足比较 $L$。令 $C_{R,L}(n,j)$ 为满足这些条件且恰有 $j$ 个条目等于 $1$ 的排名数。\n\n求四种 $(R,L)$ 下的 $C_{R,L}(n,j)$。目标断言 $C_{R,L}(n,0)=0$，且在 $j>n$ 时 $C_{R,L}(n,j)=0$。当 $1\\le j\\le n$ 时，置 $d=n-j$。待证的系数公式为\n\n$$\nC_{R,L}(n,j)=[x^d]\\sum_{m=0}^{d}\\sum_{t=0}^{m}\n(-1)^{m-t}\\binom{m}{t}K_{R,L}(t,j;x).\n$$\n\n记 $q=1+x$、$p=(1-x)^{-1}$。四种乘积分别为\n\n$$\n\\begin{array}{c|l}\n(R,L) & K_{R,L}(t,j;x)\\\\ \\hline\n(S,S) & \\mathbf{1}_{j=1}\\displaystyle\\prod_{i=0}^{t-1}(1+xq^{i+1})\\\\[4pt]\n(S,W) & q^{(j-1)t}\\displaystyle\\prod_{i=0}^{t-1}(1-xq^i)^{-1}\\\\[4pt]\n(W,S) & p^t\\displaystyle\\prod_{i=0}^{t-1}\\bigl(1+xp(p^i-1)\\bigr)\\\\[4pt]\n(W,W) & p^{jt}\\displaystyle\\prod_{i=0}^{t-1}\\bigl(1-xp(p^i-1)\\bigr)^{-1}\n\\end{array}\n$$",
+          "title": "恰有给定个数的 1 的平坦 Fubini 排名计数",
+          "value": "这个恒等式枚举每个正长度下最小名次具有指定重数的排名。四种情形分别量化游程内部及游程首项之间允许并列时对计数的影响。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Kenny Barrese",
+          "Jennifer Elder",
+          "Pamela E. Harris",
+          "Anthony Simpson"
+        ],
+        "locator": "Accepted manuscript, page 23, Section 6, item (8), with the definitions on pages 2 and 5–7.",
+        "path": "README.md",
+        "prior_credit": "Barrese, Elder, Harris and Simpson proposed the four-way question. Their Theorems 3.6 and 5.1 give the two weak-leader counts after summing over the other multiplicities. The manuscript Run polynomials of strictly flattened Fubini rankings supplies the strict-run, strict-leader case. The pinned Trureturing dossier proves the displayed four-case formula using a decomposition by run leaders and inclusion–exclusion.",
+        "revision": "19f6f8c1f000261e699ea157aac2a92641a9c233",
+        "sha256": "9b01f3499ca539e6f1973f2249ad97eb579c057368e6715c7151d245ffecf6f5"
+      },
+      "state": "preparing",
+      "target_digest": "d2d657018aab09fd06af3f7b846ba4e39cca23ebac476ce06c4b277f7f751e09"
+    }
+  }
 }
